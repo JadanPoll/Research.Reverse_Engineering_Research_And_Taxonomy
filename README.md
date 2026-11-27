@@ -1,12 +1,12 @@
 # Reverse Engineering Research & Taxonomy
 
-**Goal:** given an unfamiliar *real compiled program* and a question about it, minimize the total cost of reaching a defensible, useful understanding. The project automates cheap structural work so an LLM can spend more of its budget framing questions, comparing hypotheses, choosing discriminating evidence, updating beliefs, and explaining what matters. It is a research/education experiment, **not** a claim of a finished autonomous reverse-engineering assistant.
+**Goal:** given an unfamiliar *real compiled program*, discover what is interesting about it and minimize the total cost of reaching a defensible, useful understanding. The project automates cheap structural work so an LLM can spend more of its budget framing questions, comparing hypotheses, choosing discriminating evidence, updating beliefs, and explaining what matters. It is a research/education experiment, **not** a claim of a finished autonomous reverse-engineering assistant.
 
 **Status:** experimental. Different scripts belong to different investigations; do not assume the whole repository is one working pipeline. Findings and heuristics are hypotheses until independently checked.
 
 ## Start here
 
-Do **not** try to memorize the toolkit's command set. Frame the investigation, then ask for the bounded context packet:
+Do **not** try to memorize the toolkit's command set. If you are exploring an unfamiliar target, start with its structural brief; if you already have a question, use the investigation context. Neither is a substitute for a durable map of the whole target.
 
 ```
 python cli.py investigation new "How does this program dispatch work?" --target mgba \
@@ -14,7 +14,7 @@ python cli.py investigation new "How does this program dispatch work?" --target 
 python cli.py context
 ```
 
-`context` is the preferred LLM entry point. It combines only the state that should change the next reasoning step: active question and parent goal, live hypotheses and recent evidence, consequential uncertainties, stopping condition, a small cross-cost structural option set, and the available escalation families. Rich calltrees, P-Code, pseudocode and full briefs remain underneath for selective descent.
+`context` is the entry point for a focused investigation. It combines the state that should change the next reasoning step: active question and parent goal, live hypotheses and recent evidence, consequential uncertainties, stopping condition, a small cross-cost structural option set, and the available escalation families. Rich calltrees, P-Code, pseudocode and full briefs remain underneath for selective descent. The existing brief and context commands do not yet provide complete, reusable coverage of every source region. See the discovery principle below.
 
 | I want to… | Start with | Why |
 | --- | --- | --- |
@@ -31,9 +31,9 @@ Run commands from the repo root. Some scripts assume Windows, Ghidra, preexistin
 
 ## How to investigate a binary
 
-1. **Frame the investigation.** Record the question, parent purpose, what a useful result must enable, plausible hypotheses and an explicit stopping condition. Ask another question only if its answers would materially change evidence selection or the final decision.
+1. **Explore or frame the investigation.** When the question is not yet clear, orient broadly and let the system suggest questions. Record the question, parent purpose, what a useful result must enable, plausible hypotheses and an explicit stopping condition. During focused work, ask another question when its answers could change evidence selection or the final decision. During discovery, look for unfamiliar capabilities and relationships even when their usefulness is not yet clear.
 2. **Orient cheaply.** Use the structural brief and other deterministic summaries to understand the landscape before reading functions locally. Structural novelty estimates investigation cost/uncertainty; it is **not** semantic importance.
-3. **Choose by expected value.** Filter structural candidates through the active question. Prefer evidence that most cheaply separates live hypotheses rather than accumulating observations indiscriminately.
+3. **Choose by expected value.** In focused work, filter structural candidates through the active question. During discovery, preserve a broad map rather than ranking everything against that question. Prefer evidence that most cheaply separates live hypotheses rather than accumulating observations indiscriminately.
 4. **Escalate adaptively.** Move from static evidence to targeted classification/simulation, state recovery, memory or runtime observation only when the cheaper layer cannot resolve a consequential uncertainty.
 5. **Update beliefs explicitly.** Record observations separately from interpretations; mark hypotheses supported, weakened or rejected rather than silently replacing them.
 6. **Stop and explain.** Stop when the intended decision/understanding is supported well enough, competing hypotheses are practically equivalent, or the next experiment is not worth its cost. Preserve residual uncertainty and state what new evidence or change would justify reopening the branch.
@@ -54,14 +54,20 @@ Run commands from the repo root. Some scripts assume Windows, Ghidra, preexistin
 
 ## Research principles
 
-- **Question before tool.** Do not deploy a sophisticated algorithm merely because it exists.
+- **Questions and exploration guide each other.** A question can guide tool selection, but exploring the system can also guide the selection of questions. Do not deploy a sophisticated algorithm merely because it exists.
 - **Observation before assertion.** Say what an instrument measured, what you infer, and what would falsify that inference.
 - **Abstain explicitly.** `unresolved` is more useful than an attractive but unverified function name.
 - **Budget globally.** Static scoring and taxonomy help route scarce attention; deep dynamic analysis is only justified when it changes the answer.
-- **Bound LLM context.** Persist rich intermediate evidence, but surface only the smallest structural packet likely to change the next action. Descend into the full brief, function evidence, or raw corpus on demand; do not repeatedly stuff the pipeline's internal artifacts into context.
+- **Optimize the surface area of discovery.** Bounding context should not mean narrowly filtering information according to the question we happen to be asking. Often we do not yet know what questions are worth asking. During an exploratory pass, cheaply map and index the broader system so future investigators can discover interesting mechanisms, relationships and questions without repeatedly examining the original files or rerunning instrumentation. Preserve complete evidence underneath; spend expensive reasoning selectively. A good map should help a fresh investigator discover new questions even when the original files are temporarily unavailable. The [Microsoft source atlas](https://github.com/JadanPoll/microsoft/tree/main/source_atlas) is a later example: coarse zones, landmarks, full-coverage tiles and known paths, tied to retained originals. These are navigation aids, not proof of behavior.
+- **Make failures useful.** Distinguish whether a task ran, whether it collected what was expected, and what the evidence establishes. Return a small copyable outcome with unmet expectations and reasons, separate from the discovery map and full evidence. A successful command is not necessarily a successful experiment.
+- **Make the interface subtractive.** If an operation is not obvious in a live demo, or a returning user would not remember or care how to use it in a month, simplify its exposure. Let the toolkit absorb implementation details; keep specialized capabilities discoverable for an LLM without forcing humans to memorize them. Show progress and failures plainly. Automate mechanical work incrementally; human feedback can expose waste that premature automation hides.
 - **Make results discoverable.** A future reader should be able to find the relevant binary, question, evidence, and next step without reconstructing the entire project's history.
 - **Prioritize educational value.** A small convincing case study of an unknown binary matters more than many impressive-looking unsituated metrics.
 
 **Consolidation criterion:** every component must improve at least one of: question framing, orientation, relevance estimation, uncertainty reduction, evidence quality, reusable learning, or investigation cost. Specialized capabilities may remain numerous for an LLM, but they must be cheaply rediscoverable and should not occupy the main operational path. Research may remain valuable without being runtime machinery. A component that produces interesting output but never changes a downstream decision, belief, stopping point or explanation has not earned operational existence.
 
 **Milestone worth expanding for others:** on a previously unseen stripped binary, independently produce a useful, evidence-backed explanation of a nontrivial subsystem, including a successful discriminating check, with limited manual guidance. Until that is repeatable, prefer experiments and minimal maintenance over more infrastructure.
+
+## Later methodological references
+
+The [Richer Scientific Method](https://github.com/JadanPoll/Learning_Visualizations_Taxonomy/blob/main/Navigationals/The_Richer_Scientific_Method.md), [Richer Engineering Method](https://github.com/JadanPoll/Learning_Visualizations_Taxonomy/blob/main/Navigationals/The_Richer_Engineering_Method.md) (especially REM-04.03), and [Microsoft research audit](https://github.com/JadanPoll/microsoft/blob/main/source_atlas/RESEARCH_PROCESS_AUDIT_2026-11-17.md) develop these ideas further. These guide future improvements; the existing CLI and experimental scripts are not yet a demonstration of the desired human interface.
