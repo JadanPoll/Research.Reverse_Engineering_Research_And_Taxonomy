@@ -1,6 +1,8 @@
 # Stripped Binary Analysis — Design Notes
 *Written after Phase 1a runs 016-017. Decisions deferred until Phase 2 data exists.*
 
+**Later clarification (November 2026):** This is historical design thinking, not the current investigation policy. Structural novelty is not semantic importance, and a ranking conditioned on one question can hide questions we have not yet thought to ask. Preserve complete evidence and a broad, cheap discovery map first; then use question-relative routing for expensive reasoning. Do not require an investigator to repeat instrumentation just to rediscover what exists. See the [updated research principles](README.md#research-principles) and the [Microsoft source atlas](https://github.com/JadanPoll/microsoft/tree/main/source_atlas). The H thresholds and confidence weights below are proposed heuristics, not calibrated guarantees.
+
 ---
 
 ## The Core Problem
